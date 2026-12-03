@@ -33,6 +33,10 @@ export interface EmailEngineMeta {
   toneLabel?: string;
   scene?: string;
   sceneLabel?: string;
+  /** 任务类型：email 写邮件 / translate 翻译. */
+  task?: string;
+  /** 任务的中文名：写邮件 / 翻译. */
+  taskLabel?: string;
   /** 本次实际发送的系统提示（后端回传，便于核对改写依据）. */
   systemPrompt?: string;
   /** 本次实际发送的用户提示（后端回传）. */

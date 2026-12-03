@@ -69,7 +69,7 @@ export async function emailEngineOptions(options?: { [key: string]: any }) {
   );
 }
 
-/** AI 改写邮件（流式） 把基础邮件改写成专业商务邮件，SSE 流式返回 meta/reasoning/delta/done/error 事件 POST /api/crm/email-engine/rewrite */
+/** AI 改写邮件（流式） 把基础邮件改写成专业商务邮件（task=email），或把原文忠实翻译成目标语言（task=translate）；SSE 流式返回 meta/reasoning/delta/done/error 事件 POST /api/crm/email-engine/rewrite */
 export async function rewriteCrmEmail(
   body: Crm.CrmEmailEngineRewriteRequest,
   options?: { [key: string]: any }

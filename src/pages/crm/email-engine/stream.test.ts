@@ -97,6 +97,18 @@ describe('dispatchFrame', () => {
     });
   });
 
+  it('meta 帧带任务类型与中文名', () => {
+    const onMeta = vi.fn();
+    dispatchFrame(
+      'event: meta\ndata: {"task":"translate","taskLabel":"翻译"}',
+      { onMeta },
+    );
+
+    expect(onMeta).toHaveBeenCalledWith(
+      expect.objectContaining({ task: 'translate', taskLabel: '翻译' }),
+    );
+  });
+
   it('非法 JSON 的帧被忽略', () => {
     const onDelta = vi.fn();
     dispatchFrame('event: delta\ndata: not-json', { onDelta });
@@ -199,6 +211,18 @@ describe('streamEmailRewrite', () => {
     const [, init] = fetchMock.mock.calls[0] as any;
     expect(init.headers.Authorization).toBe('Bearer jwt-123');
     expect(init.headers.Accept).toBe('text/event-stream');
+    vi.unstubAllGlobals();
+  });
+
+  it('请求体带上任务类型', async () => {
+    const body = fakeStream([]);
+    const fetchMock = mockFetch(body);
+    vi.stubGlobal('fetch', fetchMock);
+
+    await streamEmailRewrite({ content: 'x', task: 'translate' }, {});
+
+    const [, init] = fetchMock.mock.calls[0] as any;
+    expect(JSON.parse(init.body).task).toBe('translate');
     vi.unstubAllGlobals();
   });
 });

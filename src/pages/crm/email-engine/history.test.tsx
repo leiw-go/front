@@ -23,11 +23,29 @@ const HISTORY_ROW = {
   language: 'en',
   tone: 'new_customer',
   scene: 'quotation',
+  task: 'email',
   model: 'minimax-cn:MiniMax-M3.1-Flash',
   elapsedMs: 1234,
   totalTokens: 300,
   ownerId: 'admin',
   createTime: '2026-11-18T10:20:30',
+};
+
+/** 翻译任务的后端记录：语气与场景是空串，只有 task. */
+const TRANSLATE_ROW = {
+  id: 'g-2',
+  requestId: 'req-2',
+  subject: '',
+  content: 'Sehr geehrter Herr Müller,\n\nunsere Bestellung ist versandt.',
+  language: 'de',
+  tone: '',
+  scene: '',
+  task: 'translate',
+  model: 'minimax-cn:MiniMax-M3.1-Flash',
+  elapsedMs: 900,
+  totalTokens: 120,
+  ownerId: 'admin',
+  createTime: '2026-11-19T09:00:00',
 };
 
 const OPTIONS = {
@@ -38,7 +56,16 @@ const OPTIONS = {
       { code: 'existing_customer', label: '老客户语气' },
     ],
     scenes: [{ code: 'quotation', label: '报价与议价' }],
+    tasks: [
+      { code: 'email', label: '写邮件' },
+      { code: 'translate', label: '翻译' },
+    ],
   },
+};
+
+/** 后端还是老版本（没有 tasks 字段）时的兜底. */
+const OPTIONS_WITHOUT_TASKS = {
+  data: { ...OPTIONS.data, tasks: undefined },
 };
 
 function renderHistory(onUseAsDraft?: (item: any) => void) {
@@ -107,5 +134,45 @@ describe('EmailGenerationHistory', () => {
       id: 'g-1',
       subject: 'LED Strip Quotation',
     });
+  });
+
+  it('翻译的记录带「翻译」标签，且不显示语气与场景', async () => {
+    listEmailGenerationHistory.mockResolvedValue({
+      data: { data: [TRANSLATE_ROW], total: 1, page: 1, size: 20 },
+    });
+    emailEngineOptions.mockResolvedValue(OPTIONS);
+
+    renderHistory();
+
+    await waitFor(() => expect(screen.getByText('翻译')).toBeTruthy());
+    // 翻译行后端落的是空串 —— 不该冒出语气 / 场景标签
+    expect(screen.queryByText('新客户语气')).toBeNull();
+    expect(screen.queryByText('报价与议价')).toBeNull();
+  });
+
+  it('options 没有 tasks 时兜底成中文「翻译」，不渲染 task 码', async () => {
+    listEmailGenerationHistory.mockResolvedValue({
+      data: { data: [TRANSLATE_ROW], total: 1, page: 1, size: 20 },
+    });
+    emailEngineOptions.mockResolvedValue(OPTIONS_WITHOUT_TASKS);
+
+    renderHistory();
+
+    await waitFor(() => expect(screen.getByText('翻译')).toBeTruthy());
+    expect(screen.queryByText('translate')).toBeNull();
+  });
+
+  it('写邮件的记录不带任务标签', async () => {
+    listEmailGenerationHistory.mockResolvedValue({
+      data: { data: [HISTORY_ROW], total: 1, page: 1, size: 20 },
+    });
+    emailEngineOptions.mockResolvedValue(OPTIONS);
+
+    renderHistory();
+
+    await waitFor(() =>
+      expect(screen.getByText('LED Strip Quotation')).toBeTruthy(),
+    );
+    expect(screen.queryByText('翻译')).toBeNull();
   });
 });

@@ -2893,7 +2893,7 @@
           "CRM Email Engine"
         ],
         "summary": "AI 改写邮件（流式）",
-        "description": "把基础邮件改写成专业商务邮件，SSE 流式返回 meta/reasoning/delta/done/error 事件",
+        "description": "把基础邮件改写成专业商务邮件（task=email），或把原文忠实翻译成目标语言（task=translate）；SSE 流式返回 meta/reasoning/delta/done/error 事件",
         "operationId": "rewrite",
         "requestBody": {
           "content": {
@@ -6507,6 +6507,9 @@
       "CrmEmailEngineRewriteRequest": {
         "type": "object",
         "properties": {
+          "task": {
+            "type": "string"
+          },
           "content": {
             "type": "string"
           },
@@ -8055,6 +8058,12 @@
               "$ref": "#/components/schemas/Option"
             }
           },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            }
+          },
           "models": {
             "type": "array",
             "items": {
@@ -8131,6 +8140,10 @@
           "scene": {
             "type": "string",
             "description": "业务场景"
+          },
+          "task": {
+            "type": "string",
+            "description": "任务类型：email 写邮件 / translate 翻译"
           },
           "model": {
             "type": "string",

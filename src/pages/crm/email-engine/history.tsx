@@ -31,6 +31,7 @@ import {
   listEmailGenerationHistory,
 } from '@/services/crm/crmEmailEngine';
 import { HighlightedText } from './highlight';
+import { TASK_LABELS } from './mode';
 
 /** 每页条数. */
 const PAGE_SIZE = 20;
@@ -94,6 +95,7 @@ const EmailGenerationHistory: React.FC<EmailGenerationHistoryProps> = ({
       language: toMap(optionsQuery.data?.languages),
       tone: toMap(optionsQuery.data?.tones),
       scene: toMap(optionsQuery.data?.scenes),
+      task: toMap(optionsQuery.data?.tasks),
     };
   }, [optionsQuery.data]);
 
@@ -171,6 +173,11 @@ const EmailGenerationHistory: React.FC<EmailGenerationHistoryProps> = ({
                     >
                       {item.subject || '（无主题）'}
                     </Typography.Text>
+                    {item.task === 'translate' ? (
+                      <Tag color="purple">
+                        {labels.task.get(item.task) ?? TASK_LABELS.translate}
+                      </Tag>
+                    ) : null}
                     {item.language ? (
                       <Tag>
                         {labels.language.get(item.language) ?? item.language}
@@ -305,6 +312,14 @@ const EmailGenerationHistory: React.FC<EmailGenerationHistoryProps> = ({
                       '-'}
                   </Tag>
                 </Space>
+              </Descriptions.Item>
+              <Descriptions.Item label="任务">
+                <Tag color={detail.task === 'translate' ? 'purple' : 'default'}>
+                  {labels.task.get(detail.task ?? '') ??
+                    (detail.task === 'translate'
+                      ? TASK_LABELS.translate
+                      : TASK_LABELS.email)}
+                </Tag>
               </Descriptions.Item>
               <Descriptions.Item label="模型">
                 {detail.model || '-'}

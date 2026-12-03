@@ -207,11 +207,13 @@ declare namespace Crm {
     languages?: Option[];
     tones?: Option[];
     scenes?: Option[];
+    tasks?: Option[];
     models?: Option[];
     defaultModel?: string;
   };
 
   type CrmEmailEngineRewriteRequest = {
+    task?: string;
     content?: string;
     subject?: string;
     language?: string;
@@ -242,6 +244,8 @@ declare namespace Crm {
     tone?: string;
     /** 业务场景 */
     scene?: string;
+    /** 任务类型：email 写邮件 / translate 翻译 */
+    task?: string;
     /** 模型（provider:model） */
     model?: string;
     /** 输入的草稿 */
